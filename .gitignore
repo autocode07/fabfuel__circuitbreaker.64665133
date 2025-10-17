@@ -1,0 +1,11 @@
+.idea
+__pycache__
+*.pyc
+.cache
+.tox
+/env
+/venv
+/circuitbreaker.egg-info
+.coverage
+/dist
+/build

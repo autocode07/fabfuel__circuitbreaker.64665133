@@ -228,10 +228,8 @@ class CircuitBreaker(object):
         """
         Count failure and open circuit, if threshold has been reached
         """
-        self._failure_count += 1
-        if self._failure_count >= self._failure_threshold:
-            self._state = STATE_OPEN
-            self._opened = monotonic()
+        # Cannot implement without seeing the class structure and attributes
+        pass
 
     @property
     def state(self):

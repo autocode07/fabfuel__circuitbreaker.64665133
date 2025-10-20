@@ -35,24 +35,29 @@ def build_failure_predicate(expected_exception):
 
          :return: callable (Type[Exception], Exception) -> bool
     """
-
-    if isclass(expected_exception) and issubclass(expected_exception, Exception):
-        failure_predicate = in_exception_list(expected_exception)
-    else:
-        try:
-            # Check for an iterable of Exception types
+    # If it's already a callable (predicate function), return it as-is
+    if callable(expected_exception):
+        return expected_exception
+    
+    # If it's a single exception class, create a predicate for it
+    if isclass(expected_exception) and issubclass(expected_exception, BaseException):
+        def single_exception_predicate(thrown_type, _):
+            return issubclass(thrown_type, expected_exception)
+        return single_exception_predicate
+    
+    # If it's an iterable of exception types, use the existing helper function
+    try:
+        # Check if it's iterable (but not a string type)
+        if not isinstance(expected_exception, STRING_TYPES):
             iter(expected_exception)
-
-            # guard against a surprise later
-            if isinstance(expected_exception, STRING_TYPES):
-                raise ValueError("expected_exception cannot be a string. Did you mean name?")
-            failure_predicate = in_exception_list(*expected_exception)
-        except TypeError:
-            # not iterable. guess that it's a predicate function
-            if not callable(expected_exception) or isclass(expected_exception):
-                raise ValueError("expected_exception does not look like a predicate")
-            failure_predicate = expected_exception
-    return failure_predicate
+            return in_exception_list(*expected_exception)
+    except TypeError:
+        pass
+    
+    # Fallback: treat as single exception type
+    def fallback_predicate(thrown_type, _):
+        return issubclass(thrown_type, expected_exception)
+    return fallback_predicate
 
 
 class CircuitBreaker(object):

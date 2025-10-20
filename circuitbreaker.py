@@ -235,9 +235,8 @@ class CircuitBreaker(object):
 
     @property
     def state(self):
-        if self._state == STATE_OPEN and self.open_remaining <= 0:
-            return STATE_HALF_OPEN
-        return self._state
+        """TODO: Implement this function"""
+        pass
 
     @property
     def open_until(self):
